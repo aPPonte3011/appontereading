@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Juego de Pronunciación por Niveles</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; text-align: center; background: #f0f2f5; padding-top: 50px; }
+    .card { background: white; max-width: 400px; margin: 0 auto; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    h1 { color: #1a73e8; font-size: 2.5em; margin-bottom: 10px; }
+    #puntos { font-size: 30px; color: #2ecc71; font-weight: bold; }
+    button { padding: 12px 25px; font-size: 16px; margin: 10px; cursor: pointer; border: none; border-radius: 8px; transition: 0.3s; }
+    .btn-escuchar { background: #34495e; color: white; }
+    .btn-grabar { background: #e74c3c; color: white; }
+    button:hover { opacity: 0.8; transform: scale(1.05); }
+    #resultado { margin-top: 20px; color: #555; font-style: italic; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <p>Puntos: <span id="puntos">0</span></p>
+    <p>Pronuncia la palabra:</p>
+    <h1 id="palabra-actual">Loading...</h1>
+    
+    <button class="btn-escuchar" onclick="hablar()">🔊 Escuchar</button>
+    <button class="btn-grabar" onclick="escuchar()">🎤 Grabar</button>
+    
+    <p id="resultado">Presiona "Grabar" y habla.</p>
+  </div>
+
+  <script>
+    const synth = window.speechSynthesis;
+    // Lista de palabras para el juego
+    const listaPalabras = ["Hello", "Apple", "Mountain", "Universe", "Programming", "Architecture"];
+    let indiceActual = 0;
+    let score = 0;
+
+    // Inicializar la primera palabra
+    document.getElementById("palabra-actual").innerText = listaPalabras[indiceActual];
+
+    function hablar() {
+      const utterance = new SpeechSynthesisUtterance(listaPalabras[indiceActual]);
+      utterance.lang = 'en-US';
+      synth.speak(utterance);
+    }
+
+    function escuchar() {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = 'en-US';
+      
+      const btnGrabar = document.querySelector('.btn-grabar');
+      btnGrabar.innerText = "Escuchando...";
+      btnGrabar.style.background = "#f1c40f";
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript.toLowerCase();
+        const palabraObjetivo = listaPalabras[indiceActual].toLowerCase();
+        
+        document.getElementById("resultado").innerText = "Dijiste: " + transcript;
+
+        if (transcript.includes(palabraObjetivo)) {
+          score += 10;
+          document.getElementById("puntos").innerText = score;
+          avanzarPalabra();
+        } else {
+          document.getElementById("resultado").innerText = "Dijiste '" + transcript + "'. ¡Inténtalo de nuevo!";
+        }
+      };
+
+      recognition.onend = () => {
+        btnGrabar.innerText = "🎤 Grabar";
+        btnGrabar.style.background = "#e74c3c";
+      };
+
+      recognition.start();
+    }
+
+    function avanzarPalabra() {
+      indiceActual++;
+      if (indiceActual < listaPalabras.length) {
+        document.getElementById("palabra-actual").innerText = listaPalabras[indiceActual];
+        document.getElementById("resultado").innerText = "¡Correcto! Siguiente palabra...";
+      } else {
+        document.getElementById("palabra-actual").innerText = "¡FIN DEL JUEGO!";
+        document.querySelector(".btn-grabar").disabled = true;
+      }
+    }
+  </script>
+</body>
+</html>
